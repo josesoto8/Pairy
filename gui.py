@@ -1,19 +1,42 @@
 import os
+import sys
 import customtkinter as ctk
 import ctypes
 from tkinterdnd2 import TkinterDnD
 from PIL import Image
+
 from codigo_fuente import ProcesadorApp
 from safewilldata import CSVFixerAndMergerApp
 from vsdata import AppComparador
 from vista_graficas import GraficasApp
 from vista_incidentes import IncidentesApp
 
-ruta_fuente = os.path.abspath("PlusJakartaDisplay-Bold.otf")
+# --- 1. LOCALIZADOR ROBUSTO DE RECURSOS ---
+def obtener_ruta_recurso(ruta_relativa):
+    """Busca el archivo en _internal (PyInstaller), junto al .exe o en la raíz."""
+    if hasattr(sys, '_MEIPASS'):
+        ruta = os.path.join(sys._MEIPASS, ruta_relativa)
+        if os.path.exists(ruta):
+            return ruta
+
+    base_dir = os.path.dirname(os.path.abspath(sys.argv[0]))
+    ruta = os.path.join(base_dir, ruta_relativa)
+    if os.path.exists(ruta):
+        return ruta
+
+    return os.path.join(os.path.abspath("."), ruta_relativa)
+
+# Identificador para que Windows muestre el icono en la barra de tareas
+try:
+    ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("pairy.app.calidadaire.1")
+except Exception:
+    pass
+
+ruta_fuente = obtener_ruta_recurso("PlusJakartaDisplay-Bold.otf")
 if os.name == "nt" and os.path.exists(ruta_fuente):
     ctypes.windll.gdi32.AddFontResourceExW(ruta_fuente, 0x10, 0)
 
-#Paletas de colores
+# Paletas de colores
 BG_COLOR = "#121212"
 SIDEBAR_COLOR = "#080808"
 CARD_COLOR = "#181818"        
@@ -36,8 +59,17 @@ class Dashboard(ctk.CTk, TkinterDnD.DnDWrapper):
         self.geometry("1150x720")
         self.configure(fg_color=BG_COLOR)
         
-        if os.path.exists("logo.ico"):
-            self.iconbitmap("logo.ico")
+        # Cierra por completo el hilo de fondo y TkinterDnD al dar clic a la X
+        self.protocol("WM_DELETE_WINDOW", self.cerrar_aplicacion)
+        
+        # --- CARGA DEL ÍCONO CORREGIDA ---
+        ruta_ico = obtener_ruta_recurso("logo.ico")
+        if os.path.exists(ruta_ico):
+            try:
+                self.iconbitmap(ruta_ico)
+                self.after(200, lambda: self.iconbitmap(ruta_ico))
+            except Exception:
+                pass
         
         self.grid_columnconfigure(1, weight=1)
         self.grid_rowconfigure(0, weight=1)
@@ -54,7 +86,6 @@ class Dashboard(ctk.CTk, TkinterDnD.DnDWrapper):
         
         self.crear_sidebar()
         
-        #self.vista_xian_ui = self.crear_vista_xian()
         self.vista_crear = ProcesadorApp(self.main_container, fg_color="transparent")
         self.vista_safewill = CSVFixerAndMergerApp(self.main_container, fg_color="transparent")
         self.vista_vsdata = AppComparador(self.main_container, fg_color="transparent")
@@ -62,6 +93,15 @@ class Dashboard(ctk.CTk, TkinterDnD.DnDWrapper):
         self.vista_incidentes = IncidentesApp(self.main_container, fg_color="transparent")
         
         self.mostrar_vista("Crear +", self.vista_crear)
+
+    def cerrar_aplicacion(self):
+        """Finaliza el proceso por completo evitando que quede colgado en segundo plano."""
+        try:
+            self.quit()
+            self.destroy()
+        except Exception:
+            pass
+        os._exit(0)
 
     def mostrar_vista(self, nombre_boton, vista_activa):
         self.vista_actual = nombre_boton
@@ -99,13 +139,18 @@ class Dashboard(ctk.CTk, TkinterDnD.DnDWrapper):
         logo_frame = ctk.CTkFrame(sidebar, fg_color="transparent")
         logo_frame.grid(row=0, column=0, padx=25, pady=(28, 35))
         
-        if os.path.exists("logo.png"):
-            img_logo = Image.open("logo.png")
+        # --- CARGA DEL LOGO CORREGIDA ---
+        ruta_logo = obtener_ruta_recurso("logo.png")
+        ruta_logo2 = obtener_ruta_recurso("logo2.png")
+        
+        # Usamos las variables de ruta resuelta, NO cadenas fijas
+        if os.path.exists(ruta_logo):
+            img_logo = Image.open(ruta_logo)
             self.logo_img = ctk.CTkImage(light_image=img_logo, dark_image=img_logo, size=(120, 120))
             
-            if os.path.exists("logo2.png"):
-                img_logo2 = Image.open("logo2.png")
-                self.logo_img_hover = ctk.CTkImage(light_image=img_logo2, dark_image=img_logo2, size=(120,120))
+            if os.path.exists(ruta_logo2):
+                img_logo2 = Image.open(ruta_logo2)
+                self.logo_img_hover = ctk.CTkImage(light_image=img_logo2, dark_image=img_logo2, size=(120, 120))
             else:
                 self.logo_img_hover = self.logo_img
             

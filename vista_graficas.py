@@ -7,6 +7,7 @@ from matplotlib.gridspec import GridSpec
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 import os
 from generador_r import crear_script_r_modificado
+from utils import obtener_ruta_recurso
 
 # --- PALETA GUI (Escala neutra: negros, grises y blanco) ---
 BG_COLOR = "#121212"
@@ -628,10 +629,10 @@ class GraficasApp(ctk.CTkFrame):
 
         if ruta_salida:
             exito, mensaje = crear_script_r_modificado(
-                ruta_plantilla="codigo_r.r", 
+                ruta_plantilla=obtener_ruta_recurso("codigo_r.r"), 
                 ruta_salida=ruta_salida, 
                 anio_objetivo=int(anio_detectado),
-                ruta_json="auxiliares.json"
+                ruta_json=obtener_ruta_recurso("auxiliares.json")
             )
             if exito:
                 self.lbl_estado.configure(text=f"Script R generado: {os.path.basename(ruta_salida)}", text_color=TEXT_LIGHT)

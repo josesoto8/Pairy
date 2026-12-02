@@ -12,6 +12,7 @@ import datetime
 import threading
 import os
 from tkinterdnd2 import DND_FILES
+from utils import obtener_ruta_recurso
 
 # Configuración visual de la ventana
 CARD_COLOR = "#080808"
@@ -35,7 +36,7 @@ class ProcesadorApp(ctk.CTkFrame):
         super().__init__(master, **kwargs)
         
         self.ruta_crudo = None
-        self.ruta_ref = "base.xlsx"
+        self.ruta_ref = obtener_ruta_recurso("base.xlsx")
         
         self.grid_columnconfigure(0, weight=1)
         self.grid_rowconfigure(0, weight=1)

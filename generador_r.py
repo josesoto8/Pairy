@@ -1,9 +1,16 @@
 import json
 import re
 import calendar
+from utils import obtener_ruta_recurso
 
 def crear_script_r_modificado(ruta_plantilla, ruta_salida, anio_objetivo, ruta_json="auxiliares.json"):
     # 1. Leer JSON de valores anteriores
+    
+    if not os.path.isabs(ruta_json):
+        ruta_json = obtener_ruta_recurso(ruta_json)
+    if not os.path.isabs(ruta_plantilla):
+        ruta_plantilla = obtener_ruta_recurso(ruta_plantilla)
+    
     try:
         with open(ruta_json, "r", encoding="utf-8") as f:
             auxiliares = json.load(f)
